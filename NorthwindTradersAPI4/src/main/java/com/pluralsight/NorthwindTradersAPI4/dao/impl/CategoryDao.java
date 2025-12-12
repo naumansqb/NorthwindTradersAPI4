@@ -66,5 +66,24 @@ public class CategoryDao implements ICategoryDao {
 
     @Override
     public Category insert(Category category) {
+        String query = "INSERT INTO Categories (CategoryName) VALUES (?)";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+            statement.setString(1, category.getCategoryName());
+
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    int generatedId = keys.getInt(1);
+                    return new Category(generatedId, category.getCategoryName());
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
